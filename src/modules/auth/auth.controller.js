@@ -57,7 +57,7 @@ export const me = asyncHandler(async (req, res) => {
 export const refresh = asyncHandler(async (req, res) => {
     need(req.body, ['refreshToken']);
     const { accessToken, refreshToken, user } = await rotateRefreshToken(req.body.refreshToken, req);
-    ok(res, { accessToken, refreshToken, user }, 'Token refresh ho gaya');
+    ok(res, { accessToken, refreshToken, user }, 'The Token has been refreshed');
 });
 
 
