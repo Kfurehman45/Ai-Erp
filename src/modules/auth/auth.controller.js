@@ -1,11 +1,13 @@
+import crypto from "crypto";
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { ok, created } from '../../utils/respond.js';
 import { need } from '../../utils/validate.js';
 import { User, hashPassword } from '../users/user.model.js';
-import { issueTokenPair, revokeAllSessions, rotateRefreshToken, signAccessToken } from './token.service.js';
+import { issueTokenPair, revokeAllSessions, rotateRefreshToken, sha256, signAccessToken } from './token.service.js';
 import { RefreshToken } from './refreshToken.model.js';
 import { PasswordReset } from './passwordReset.model.js';
+import { env } from "../../config/env.js";
 // POST /api/auth/setup -> sirf PEHLA user (super admin). Baad me 403.
 
 
@@ -137,7 +139,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
         }
     }
     // Email mila ya nahi - response same (account enumeration se bachne ke liye)
-    ok(res, devToken ? { devToken } : null, 'Agar email registered hai to reset link bhej diya gaya');
+    ok(res, devToken ? { devToken } : null, 'If the email is registered, a password reset link has been sent');
 });
 
 
@@ -152,7 +154,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
         usedAt: null,
         expiresAt: { $gt: new Date() },
     });
-    if (!reset) throw new ApiError(400, 'Reset Token Expored or Invalid!');
+    if (!reset) throw new ApiError(400, 'Reset Token Expired or Invalid!');
     const user = await User.findById(reset.user).select('+passwordHash');
     user.passwordHash = await hashPassword(req.body.newPassword);
     await user.save();

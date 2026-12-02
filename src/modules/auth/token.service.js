@@ -44,7 +44,7 @@ export async function rotateRefreshToken(oldToken, req) {
     if (!stored) throw new ApiError(401, 'Refresh token pehchana nahi gaya');
     if (stored.revokedAt) {
         await RefreshToken.updateMany({ user: stored.user, revokedAt: null }, { revokedAt: new Date() });
-        throw new ApiError(401, 'Token reuse detect hua - sab sessions logout kar diye gaye');
+        throw new ApiError(401, 'Token reuse detected — all sessions have been logged out.');
     }
     const user = await User.findById(stored.user);
     if (!user || !user.isActive) throw new ApiError(401, 'User inactive hai');
