@@ -4,7 +4,7 @@ import { can } from '../config/permissions.js';
 export const authorize = (permission) => (req, res, next) => {
     if (!req.user) return next(new ApiError(401, 'Login For Access'));
     if (!can(req.user.role, permission)) {
-        return next(new ApiError(403, `Permission nahi hai: ${permission}`));
+        return next(new ApiError(403, `You don't have any permission: ${permission}`));
     }
     next();
 };
