@@ -120,3 +120,4 @@ export async function transferStock({ product, fromWarehouse, toWarehouse, qty, 
         throw err;
     }
 }
+
