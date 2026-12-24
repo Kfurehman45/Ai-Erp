@@ -3,6 +3,7 @@ import { ApiError } from '../../utils/ApiError.js';
 import { Product } from '../product/products.model.js';
 import { Warehouse } from '../organization/organization.model.js';
 import { StockLevel, StockMovement } from './stock.model.js';
+import { alertIfLow } from './lowstock.alert.js';
 // ---------- chhote helpers ----------
 export const oid = (id) => new mongoose.Types.ObjectId(String(id));
 function assertQty(qty) {
@@ -90,6 +91,10 @@ export async function removeStock({
         balanceAfter: level.onHand, unitCost: product.costPrice,
         refType, refId, note, createdBy: userId,
     });
+
+    await alertIfLow(product._id, warehouse._id);
+
+
     return { level, unitCost: product.costPrice };
 }
 
@@ -120,4 +125,3 @@ export async function transferStock({ product, fromWarehouse, toWarehouse, qty, 
         throw err;
     }
 }
-
